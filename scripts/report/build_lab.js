@@ -12,6 +12,9 @@ const DIR = __dirname;
 const IMG = path.join(DIR, "img");
 const SIZES = JSON.parse(fs.readFileSync(path.join(DIR, "img_sizes.json")));
 const RUNS = JSON.parse(fs.readFileSync(path.join(DIR, "..", "AE471_data", "01_summary_tables", "all_runs_summary.json")));
+const KDC = fs.readFileSync(path.join(DIR, "kd_curve_comparison.csv"), "utf8").trim().split(/\r?\n/).map((l) => l.split(","));
+const KDH = KDC[0]; const KDR = KDC.slice(1).map((r) => Object.fromEntries(r.map((v, i) => [KDH[i], v])));
+const kdrow = (c, q, ref) => KDR.find((r) => r.case === c && r.coeff === q && r.mesh === "fine" && r.ref === ref);
 const RES = JSON.parse(fs.readFileSync(path.join(DIR, "..", "figs", "residuals.json")));
 const OUTNAME = process.argv[2] || "AE471_Project_Report.docx";
 const FONT = "Arial";
@@ -148,9 +151,9 @@ const sci = (x) => { let e = Math.floor(Math.log10(x)); let m = Number((x / 10 *
 
 FIGS.push("fig01_kinematics.png", "overset_holecut.png", "fig02_method_cost.png", "mesh_far.png", "fig13_workflow.png",
           "fig14_residuals.png", "fig03_cycle_convergence.png", "fig04_time_step.png", "fig05_domain_fit.png", "fig06_mesh_study.png",
-          "fig07_fine_divergence.png", "fig09_caseI_cycle.png", "fig08_cases_efficiency.png", "fig10_caseII_cycle.png", "fig11_caseIII_cycle.png",
+          "fig07_fine_divergence.png", "fig09_caseI_cycle.png", "fig15_kd_compare_caseI.png", "fig08_cases_efficiency.png", "fig10_caseII_cycle.png", "fig11_caseIII_cycle.png", "fig16_kd_compare_caseII.png",
           "fig12_power_split.png", ...ANIMS.map((c) => `anim_${c}.png`));
-TABS.push("kd_cases", "kin", "bcs", "mesh_levels", "solver", "setup_cmp", "dt", "domain", "mesh", "settings", "unc", "case1", "cases", "diff", "runs", "corr", "files");
+TABS.push("kd_cases", "kin", "bcs", "mesh_levels", "solver", "setup_cmp", "dt", "domain", "mesh", "settings", "unc", "case1", "kdcmp", "cases", "diff", "runs", "corr", "files");
 EQO.push("eqkin", "eq1", "eq2", "eq5", "eq3", "eq4", "eq6", "eqer");
 
 const C = [];
@@ -380,6 +383,16 @@ add(P(`Efficiency, mean drag and peak lift agree with the paper to within 1 to 2
 add(P(`The peak pivot moment is the exception: 0.537 to 0.557 against 0.646 (14 to 17 % low). Part of this comes from the limited correction (−6 %, Section 5.6) and part from the larger domain (the medium-mesh peak falls from 0.630 at 20c to 0.595 at 80c). The moment curve has the same shape as WaterLily's (Figure ${FN("fig09_caseI_cycle.png")}), with the difference concentrated in the peaks near t/T = 0.44 and 0.94. Because pitching contributes little to the power in this case (Section 6.4), the efficiency is not sensitive to it.`));
 add(...figure("fig09_caseI_cycle.png", "Case I: averaged cycle of lift, pivot moment, drag and power, OpenFOAM medium and fine meshes against WaterLily"));
 add(P(`The lift curve shows the mechanism behind the high efficiency. After each stroke reversal (t/T ≈ 0.1 and 0.6) the lift jumps to about ±1.9 and stays high through most of the stroke while a leading-edge vortex forms on the suction side. A second peak just before the next reversal (t/T ≈ 0.44 and 0.94) appears as the vortex is shed past the trailing edge, keeping lift and heave velocity in step almost to the end of the stroke [1]. The power is positive for about 90 % of the cycle.`));
+add(P(`**Comparison with the paper's force histories.** Kinsey and Dumas publish the full cycle of C_{X}, C_{Y} and C_{M} for Case I (their Fig. 9, on 16,000, 72,000 and 253,000 cells) and of C_{P}, C_{Y} and the pitch power C_{Pθ} for Cases I and II (their Fig. 12). Their figures are vector graphics, so the curves were read from the plotted paths themselves rather than traced by hand, with each axis calibrated on its tick marks. The read-off reproduces the paper's own numbers: the 253,000-cell curves give a mean C_{X} of 2.019 and peaks of 1.942 (C_{Y}) and 0.664 (C_{M}), the values of their Table 2, and the plotted heave velocity has exactly the amplitude 2πf*. Figure ${FN("fig15_kd_compare_caseI.png")} overlays our averaged cycles on these curves and Table ${TN("kdcmp")} quantifies the agreement.`));
+add(...figure("fig15_kd_compare_caseI.png", "Case I: our averaged cycles (OpenFOAM, far field 80c) against Kinsey and Dumas Fig. 9 (a–c, 72,000 and 253,000 cells) and Fig. 12a (d, e)"));
+const kdr = (c, q, lab) => { const r = kdrow(c, q, c === "I" && ["CX", "CY", "CM"].includes(q) ? "K&D 72k" : "K&D Fig.12");
+  const f = (v) => minus(Number(v).toFixed(3));
+  return [`${c}`, lab, `${f(r.mean_ours)} / ${f(r.mean_ref)}`, `${f(r.max_ours)} / ${f(r.max_ref)}`, `${f(r.min_ours)} / ${f(r.min_ref)}`, `${Number(r.nrmse_pct).toFixed(1)} %`, Number(r.corr).toFixed(3)]; };
+add(table("kdcmp", "Our averaged cycles (fine mesh, 80c) against the paper's curves (72,000 cells): values ours / paper", ["Case", "Coefficient", "Mean", "Maximum", "Minimum", "RMS difference*", "Correlation"], [
+  kdr("I", "CX", "C_{X}"), kdr("I", "CY", "C_{Y}"), kdr("I", "CM", "C_{M}"), kdr("I", "CP", "C_{P}"), kdr("I", "CPth", "C_{Pθ}"),
+  kdr("II", "CY", "C_{Y}"), kdr("II", "CP", "C_{P}"), kdr("II", "CPth", "C_{Pθ}")], [0.6, 1.1, 1.5, 1.5, 1.5, 1.2, 1.1]));
+add(P(`*Root-mean-square difference over the cycle as a percentage of the paper curve's range. Mean and extrema are of the plotted curves; the paper's 72,000-cell curves of Fig. 9 have 100 points per cycle, so their extrema can differ slightly from the Table 2 peaks.`, { run: { size: 20 } }));
+add(P(`The two solutions are almost indistinguishable. Every coefficient correlates with the paper's curve at 0.99 or better, and the root-mean-square difference is 2 to 4 % of the curve's range. The timing agrees too: shifting our curves in phase finds the best match within 0.5 % of the cycle. The remaining differences are in the sharpest peaks. Our pivot-moment peaks are about 12 % lower (0.56 against 0.64 on 72,000 cells and 0.66 on 253,000), consistent with the limited correction and domain effects discussed above; the pitch-power peaks near t/T = 0.45 and 0.95 are lower with them, and our mean pitch power is 0.028 against 0.051 in the paper. The heave power, which carries almost all of the efficiency, matches: the mean C_{P} is 0.863 against 0.864.`));
 add(H2("6.2 Trend Across the Three Cases"));
 add(P(`Cases II and III use the same settings as Case I (Case III with T/4000, because its period is 2.3 times longer). All three efficiencies are reproduced to within 0.5 points (Table ${TN("cases")} and Figure ${FN("fig08_cases_efficiency.png")}), and so is the trend: Case I is about three times as efficient as Cases II and III, and Case III is slightly more efficient than Case II.`));
 const crow = (c, lev, r) => [`${c}, ${lev}`, f2(r.eta_percent) + " %", f3(r.mean_CX), f3(r.peak_CY), f3(r.peak_CM), tim(r.lift_timing_deg)];
@@ -399,6 +412,8 @@ add(P(`The quasi-steady parameters of Table ${TN("kin")} explain most of the tre
 add(P(`The force histories confirm this. In Case II the lift lags the heave velocity by about 55°, so for part of each stroke the foil pushes against the flow and the power becomes negative (C_{P} down to −0.65 near t/T = 0.4 and 0.9, Figure ${FN("fig10_caseII_cycle.png")}), the poor synchronisation Kinsey and Dumas describe for this case [1]. Case III produces the largest lift peaks of the three (C_{Y} ≈ 2.05, Figure ${FN("fig11_caseIII_cycle.png")}) but extracts only about 12 % of the available power.`));
 add(...figure("fig10_caseII_cycle.png", "Case II: averaged cycle, OpenFOAM medium and fine meshes against WaterLily"));
 add(...figure("fig11_caseIII_cycle.png", "Case III: averaged cycle, OpenFOAM medium and fine meshes"));
+add(P(`Figure ${FN("fig16_kd_compare_caseII.png")} compares Case II with the paper's Fig. 12b. Lift, power and pitch power follow the paper's curves closely through the whole cycle (correlation 0.998 to 0.999, Table ${TN("kdcmp")}), including the negative-power phases near t/T = 0.4 and 0.9 and the lift shoulder near t/T = 0.45 that WaterLily misses (Section 6.6). The largest differences are near the stroke reversals at t/T ≈ 0 and 0.95, where the paper's lift is up to about 0.1 less negative than ours; the paper's curve is also slightly asymmetric between the two half-cycles (mean C_{Y} 0.04 instead of 0). The mean power is 0.262 against 0.273, which is the 0.5-point efficiency difference of Table ${TN("diff")}. The paper gives no force history for Case III, so Case III is compared on the Table 2 values only.`));
+add(...figure("fig16_kd_compare_caseII.png", "Case II: our averaged cycles (OpenFOAM, far field 80c) against Kinsey and Dumas Fig. 12b (72,000 cells)"));
 add(H2("6.4 Where the Power Comes From"));
 add(P(`Splitting the mean power into its heave and pitch parts (Equation ${EN("eq4")}) shows how differently the cases work (Figure ${FN("fig12_power_split.png")}). In Case I almost all the power comes from heave (0.835 of 0.863), and pitching adds a little. In Case II pitching costs power (−0.130), which removes a third of what heave extracts. In Case III the pitch contribution is close to zero. The sum reproduces the computed C̄_{P} to within 10^{−4}.`));
 add(...figure("fig12_power_split.png", "Mean heave and pitch power for the three cases (fine mesh, 80c)"));
@@ -505,8 +520,8 @@ add(table("files", "Submitted files and where to find them", ["Required item", "
   ["Mesh files", "regenerated exactly by scripts/build_rigid.sh (gmsh); checkMesh logs and mesh_info.json in every run folder of AE471_data"],
   ["Case files", "controlDict, fvSchemes, fvSolution and dynamicMeshDict in every run folder; case_rigid/ in the repository"],
   ["Scripts", "12_scripts_snapshot/ (meshing, set-up, post-processing, figures, animations)"],
-  ["Reference data", "11_reference_data/ (Kinsey and Dumas Table 2 values; WaterLily cycles); full citation in reference [1]"],
-  ["CFD and reference comparison", "01_summary_tables/cases_comparison.csv and all_runs_summary.csv"],
+  ["Reference data", "11_reference_data/ (Kinsey and Dumas Table 2 values, their Figs. 9 and 12 curves read from the PDF, WaterLily cycles); full citation in reference [1]"],
+  ["CFD and reference comparison", "01_summary_tables/cases_comparison.csv, all_runs_summary.csv; 11_reference_data/kd_curve_comparison.csv (force histories)"],
   ["Force histories", "coefficients_time_history.csv and per_cycle.csv in every run folder"],
   ["Animations", "10_animations/ (GIF and MP4 of the three cases, stills and the vorticity fields of the last cycle)"],
   ["AI-use disclosure", "Appendix E"]], [1.6, 4], { align: [AlignmentType.LEFT, AlignmentType.LEFT] }));
