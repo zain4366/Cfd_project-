@@ -32,7 +32,8 @@ Everything below installs into your home directory (`~/opt`); no admin rights ar
 | `01_setup_login.sh` | **Step 1**: downloads and unpacks Miniforge + conda env `fyp` (Python 3.12, numpy, scipy, matplotlib, pandas, pillow, gmsh + Python API), Julia (latest stable) + `@fyp` env (WaterLily 1.8.x, Plots, StaticArrays, not compiled), and the OpenFOAM v2412 runtime container `opencfd/openfoam-run:2412` as a folder `~/opt/openfoam-2412`; adds a block to `~/.bashrc` | login node (has internet) |
 | `02_setup_compute.sbatch` | **Step 2**: compiles the Julia packages and tests Python + gmsh, Julia + WaterLily, OpenFOAM, and the project Python inside the container | `sbatch` (no internet needed) |
 | `of.sh` | Runs a command with OpenFOAM available (natively, or inside the container) | inside jobs |
-| `waterlily_run.sbatch` | One **FYP** WaterLily script (`SCRIPT=20_shapes.jl`, `QUICK=1` for the quick test) with 16 CPU threads; writes `runs/` where you submit from, as on the PC | `sbatch` from `~/FYP/waterlily` |
+| `waterlily_run.sbatch` | One **FYP** WaterLily script (`SCRIPT=20_shapes.jl`, `QUICK=1` for the quick test) with 16 CPU threads, 8 GB; writes `runs/` where you submit from, as on the PC | `sbatch` from `~/FYP/waterlily` |
+| `bench_waterlily.jl` | Speed test: real FYP grid (2.0 M cells), 3 foil periods; run with different `--cpus-per-task` to pick the core count | via `waterlily_run.sbatch` |
 | `run_case.sbatch` | One Kinsey & Dumas case (rigid moving mesh, 4 MPI ranks): build mesh, set up, solve, post-process | `sbatch` |
 | `usage.sh` | How much of the 20 GB quota is used, and by which folders | login node (light) |
 
