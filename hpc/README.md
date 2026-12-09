@@ -32,6 +32,7 @@ Everything below installs into your home directory (`~/opt`); no admin rights ar
 | `01_setup_login.sh` | **Step 1**: downloads and unpacks Miniforge + conda env `fyp` (Python 3.12, numpy, scipy, matplotlib, pandas, pillow, gmsh + Python API), Julia (latest stable) + `@fyp` env (WaterLily 1.8.x, Plots, StaticArrays, not compiled), and the OpenFOAM v2412 runtime container `opencfd/openfoam-run:2412` as a folder `~/opt/openfoam-2412`; adds a block to `~/.bashrc` | login node (has internet) |
 | `02_setup_compute.sbatch` | **Step 2**: compiles the Julia packages and tests Python + gmsh, Julia + WaterLily, OpenFOAM, and the project Python inside the container | `sbatch` (no internet needed) |
 | `of.sh` | Runs a command with OpenFOAM available (natively, or inside the container) | inside jobs |
+| `waterlily_run.sbatch` | One **FYP** WaterLily script (`SCRIPT=20_shapes.jl`, `QUICK=1` for the quick test) with 16 CPU threads; writes `runs/` where you submit from, as on the PC | `sbatch` from `~/FYP/waterlily` |
 | `run_case.sbatch` | One Kinsey & Dumas case (rigid moving mesh, 4 MPI ranks): build mesh, set up, solve, post-process | `sbatch` |
 | `usage.sh` | How much of the 20 GB quota is used, and by which folders | login node (light) |
 
@@ -48,8 +49,14 @@ KD_CASE=I LEVEL=medium RFAR=80 NCYC=10 sbatch hpc/run_case.sbatch               
 squeue -u $USER        # watch;  results appear in out/case<..>/
 ```
 
-The FYP WaterLily scripts (private repo `zain4366/Fyp_files_data`) are copied over the same way (small tar via WinSCP) and run as batch jobs, e.g.
-`srun -N1 -c 16 --mem=16G -t 08:00:00 julia -t 16 16_gap_sweep.jl` from `03_waterlily/code` (with `JULIA_PKG_OFFLINE=true` on compute nodes).
+**The FYP itself:** the WaterLily code (`Fyp_files_data/03_waterlily/code`) is copied to `~/FYP/waterlily/` (same layout as the PC folder `FYP\waterlily\`, plus `runs/phase_lock/` from script 18 so scripts 20–21 can pick the best/worst timing) as a small tar via WinSCP, then:
+
+```bash
+cd ~/FYP/waterlily
+SCRIPT=20_shapes.jl QUICK=1 sbatch --time=01:00:00 ~/Cfd_project-/hpc/waterlily_run.sbatch   # quick test
+SCRIPT=20_shapes.jl sbatch ~/Cfd_project-/hpc/waterlily_run.sbatch                            # full study
+```
+Results land in `~/FYP/waterlily/runs/<study>/` exactly as on the PC; copy them back and archive them in the FYP repo as usual.
 
 **Workflow rule:** this course repository is the staging area. New cluster scripts and trial results are built and tested here first; only when they have run on the cluster and the results are satisfactory are the final files copied into the FYP repository (`zain4366/Fyp_files_data`), with its README and folder structure updated.
 
