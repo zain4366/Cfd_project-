@@ -22,7 +22,18 @@ Everything below installs into your home directory; no admin rights are needed.
 | `build_openfoam.sbatch` | Fallback: build OpenFOAM v2412 from source in `~/OpenFOAM` | `sbatch` |
 | `of.sh` | Runs a command with OpenFOAM available (natively, or inside the container) | inside jobs |
 | `usage.sh` | How much of the 20 GB quota is used, and by which folders | login node (light) |
+| `setup_all.sbatch` | Steps 01 + Julia precompile + 02 as one batch job (recommended: the login node must not run jobs) | `sbatch` |
 | `run_case.sbatch` | One Kinsey & Dumas case (rigid moving mesh, 4 MPI ranks): build mesh, set up, solve, post-process | `sbatch` |
+
+## What the cluster has (from `00_check.sh`, 9 Dec 2026)
+
+| Item | Value |
+|---|---|
+| OS | Rocky Linux 8.10 (glibc 2.28), gcc 8.5, cmake 3.26, flex 2.6, git, system Python 3.6 (too old: conda used instead) |
+| Nodes | one partition `gpu` (default), max 14 days per job: compute1 (128 cores, 378 GB, 1× V100), compute3 + compute4 (128 cores, 122 GB, 1× T4 each); they were busy (alloc/mix) |
+| Modules | only `cmake/3.24.2`, `cuda/12.6` (no OpenFOAM, no MPI module) → OpenFOAM through Apptainer 1.3.3 (on the PATH) |
+| Storage | home `/hdd3/smme/<user>`, quota 20 GB (hard limit 22 GB) |
+| Internet (login node) | GitHub, Julia, conda, Docker Hub, dl.openfoam.com reachable, but slow; compute nodes not tested yet (queue was full) |
 
 ## Order of steps
 
@@ -33,13 +44,8 @@ git clone https://github.com/zain4366/Cfd_project-.git ~/Cfd_project- && cd ~/Cf
 # 1. look at the cluster
 bash hpc/00_check.sh 2>&1 | tee ~/hpc_check.txt
 
-# 2. Python + gmsh + Julia + WaterLily (on a compute node)
-srun -N1 -n1 -c 4 -t 01:30:00 bash hpc/01_setup_tools.sh 2>&1 | tee ~/setup_tools.log
-source ~/.bashrc
-srun -N1 -n1 -c 8 -t 01:00:00 julia --project=@fyp -e 'using Pkg; Pkg.precompile(); using WaterLily, Plots; println("Julia OK")'
-
-# 3. OpenFOAM v2412
-srun -N1 -n1 -c 4 -t 01:00:00 bash hpc/02_get_openfoam.sh
+# 2+3. everything (Python + gmsh, Julia + WaterLily, OpenFOAM container) as one batch job on a compute node
+sbatch hpc/setup_all.sbatch          # then: squeue -u $USER ; tail -f setup_<jobid>.log ; source ~/.bashrc when done
 
 # 4. 10-minute test run, then a real one
 KD_CASE=I LEVEL=coarse RFAR=20 NCYC=0.2 sbatch --time=00:30:00 hpc/run_case.sbatch

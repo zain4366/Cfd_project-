@@ -17,7 +17,7 @@ line "Container tools";       for t in apptainer singularity; do command -v $t >
 line "Build tools";           for t in git curl wget gcc g++ make cmake flex python3; do printf '%-8s ' $t; command -v $t >/dev/null && ($t --version 2>&1 | head -1) || echo MISSING; done
 line "Internet from the login node (HTTP code; 000 = blocked)"
 for u in https://github.com https://install.julialang.org https://pkg.julialang.org https://conda.anaconda.org https://registry-1.docker.io https://dl.openfoam.com; do
-  printf '%-36s %s\n' "$u" "$(curl -sS -o /dev/null -m 15 -w '%{http_code}' "$u" 2>/dev/null || echo 000)"; done
+  r=$(curl -sS -o /dev/null -m 30 -w '%{http_code} %{time_total}s %{speed_download}B/s' "$u" 2>/dev/null); printf '%-36s %s\n' "$u" "${r:-000 (blocked or timed out)}"; done
 line "Internet from a compute node (waits at most 2 min for a slot)"
 timeout 120 srun -N1 -n1 -t 00:02:00 bash -c 'echo "node: $(hostname)"; curl -sS -o /dev/null -m 15 -w "github %{http_code}\n" https://github.com || echo "github 000"; nvidia-smi -L 2>/dev/null || echo "no NVIDIA GPU"' 2>&1 | tail -4
 echo; echo "Done. Send ~/hpc_check.txt (or paste the output) to Claude."

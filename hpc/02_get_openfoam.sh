@@ -1,7 +1,8 @@
 #!/bin/bash
 # Get OpenFOAM v2412 without admin rights, in this order:
 #   1. a cluster module, if the admins installed one     -> nothing to download
-#   2. the official OpenCFD container (opencfd/openfoam-default:2412) with Apptainer/Singularity -> ~/opt/openfoam-2412.sif
+#   2. the official OpenCFD runtime container (opencfd/openfoam-run:2412, ~240 MB download: all solvers and utilities,
+#      no compilers; OF_IMAGE=docker://opencfd/openfoam-default:2412 for the bigger one) with Apptainer -> ~/opt/openfoam-2412.sif
 #   3. neither -> prints how to build from source (hpc/build_openfoam.sbatch)
 # Converting the image takes a few CPU-minutes, so run it on a compute node if those have internet:
 #   srun -N1 -n1 -c 4 -t 01:00:00 bash hpc/02_get_openfoam.sh
@@ -21,10 +22,10 @@ CT=$(command -v apptainer || command -v singularity || true)
 if [ -n "$CT" ]; then
   export APPTAINER_CACHEDIR=$OPT/.container_cache SINGULARITY_CACHEDIR=$OPT/.container_cache APPTAINER_TMPDIR=${TMPDIR:-/tmp}
   [ -z "$SLURM_JOB_ID" ] && [ "$LOGIN_OK" != 1 ] && { echo "Run through srun (no jobs on the login node); LOGIN_OK=1 only if compute nodes have no internet"; exit 1; }
-  [ -f "$SIF" ] || "$CT" pull "$SIF" docker://opencfd/openfoam-default:2412
+  [ -f "$SIF" ] || "$CT" pull "$SIF" "${OF_IMAGE:-docker://opencfd/openfoam-run:2412}"
   rm -rf "$OPT/.container_cache"           # 20 GB quota: the layer cache is not needed once the .sif exists
   du -sh "$SIF"
-  "$CT" exec "$SIF" bash -c 'source /usr/lib/openfoam/openfoam2412/etc/bashrc; echo "OpenFOAM $WM_PROJECT_VERSION"; which pimpleFoam gmshToFoam mpirun'
+  "$CT" exec "$SIF" bash -c 'source /usr/lib/openfoam/openfoam2412/etc/bashrc; echo "OpenFOAM $WM_PROJECT_VERSION"; which pimpleFoam gmshToFoam foamDictionary decomposePar reconstructPar mpirun'
   echo "Container ready: $SIF  (hpc/of.sh runs commands inside it)"; exit 0
 fi
 
