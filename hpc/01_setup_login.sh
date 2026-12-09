@@ -32,7 +32,10 @@ ln -sf "$MF/envs/fyp/bin/python3" "$OPT/pybin/python3"
 
 step "3/4 Julia + packages (download only; compiled in step 2)"
 if [ ! -x "$OPT/bin/julia" ]; then
-  url=$(retry curl -fsSL https://julialang-s3.julialang.org/bin/versions.json | python3 -c '
+  # reuse a tarball left by an earlier, interrupted run if it is complete
+  if [ -f "$OPT/julia.tar.gz" ] && gzip -t "$OPT/julia.tar.gz" 2>/dev/null; then echo "using the already downloaded $OPT/julia.tar.gz"
+  else
+    url=$(retry curl -fsSL https://julialang-s3.julialang.org/bin/versions.json | python3 -c '
 import json, sys
 d = json.load(sys.stdin)
 def key(v):
@@ -42,10 +45,14 @@ for v in sorted((v for v, e in d.items() if e.get("stable")), key=key, reverse=T
     for f in d[v]["files"]:
         if f.get("triplet") == "x86_64-linux-gnu" and f.get("kind") == "archive" and f.get("extension") == "tar.gz":
             print(f["url"]); sys.exit()')
-  echo "downloading $url"
-  retry curl -fL --retry 3 -o "$OPT/julia.tar.gz" "$url"
-  jdir=$(tar tzf "$OPT/julia.tar.gz" | head -1 | cut -d/ -f1)
-  tar xzf "$OPT/julia.tar.gz" -C "$OPT"; rm -f "$OPT/julia.tar.gz"
+    echo "downloading $url"
+    retry curl -fL --retry 3 -o "$OPT/julia.tar.gz" "$url"
+  fi
+  mkdir -p "$OPT/julia_tmp" && tar xzf "$OPT/julia.tar.gz" -C "$OPT/julia_tmp"
+  jdir=$(ls "$OPT/julia_tmp")                       # e.g. julia-1.13.4 (no `tar | head`: that breaks under pipefail)
+  [ -n "$jdir" ] || { echo "the Julia tarball was empty: delete $OPT/julia.tar.gz and run again"; exit 1; }
+  [ -e "$OPT/$jdir" ] || mv "$OPT/julia_tmp/$jdir" "$OPT/"
+  rm -rf "$OPT/julia_tmp"; rm -f "$OPT/julia.tar.gz"
   ln -sf "$OPT/$jdir/bin/julia" "$OPT/bin/julia"
 fi
 "$OPT/bin/julia" --version
