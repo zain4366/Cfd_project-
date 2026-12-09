@@ -34,6 +34,7 @@ Everything below installs into your home directory (`~/opt`); no admin rights ar
 | `of.sh` | Runs a command with OpenFOAM available (natively, or inside the container) | inside jobs |
 | `waterlily_run.sbatch` | One **FYP** WaterLily script (`SCRIPT=20_shapes.jl`, `QUICK=1` for the quick test) with 16 CPU threads, 8 GB; writes `runs/` where you submit from, as on the PC | `sbatch` from `~/FYP/waterlily` |
 | `bench_waterlily.jl` | Speed test: real FYP grid (2.0 M cells), 3 foil periods; run with different `--cpus-per-task` to pick the core count | via `waterlily_run.sbatch` |
+| `fyp_staging/20_shapes.jl` | FYP script 20 with the one-case-per-job option (`CASE_ONLY`, `MERGE_PARTS`); staged here until its cluster results are checked | copied to `~/FYP/waterlily/` |
 | `run_case.sbatch` | One Kinsey & Dumas case (rigid moving mesh, 4 MPI ranks): build mesh, set up, solve, post-process | `sbatch` |
 | `usage.sh` | How much of the 20 GB quota is used, and by which folders | login node (light) |
 
@@ -56,6 +57,13 @@ squeue -u $USER        # watch;  results appear in out/case<..>/
 cd ~/FYP/waterlily
 SCRIPT=20_shapes.jl QUICK=1 sbatch --time=01:00:00 ~/Cfd_project-/hpc/waterlily_run.sbatch   # quick test
 SCRIPT=20_shapes.jl sbatch ~/Cfd_project-/hpc/waterlily_run.sbatch                            # full study
+```
+**One case per job** (speed test 9 Dec: 16 cores = 7.6 min per period, 32 cores = 6.2, PC = 3.9 → the cluster wins by running cases side by side, not by speed per run). `fyp_staging/20_shapes.jl` (staged here, copied to `~/FYP/waterlily/`; goes to the FYP repo once its results check out) accepts `CASE_ONLY = k` (run case k only, saved in `runs/shapes/parts/<case>/`) and `MERGE_PARTS = true` (merge the parts, then table + figure as before); without them it behaves exactly as before:
+
+```bash
+cd ~/FYP/waterlily
+SCRIPT=20_shapes.jl sbatch --array=1-9 --time=06:00:00 --output=wl_%A_%a.log ~/Cfd_project-/hpc/waterlily_run.sbatch      # 9 cases in parallel
+SCRIPT=20_shapes.jl MERGE=true sbatch --dependency=afterok:<array job id> --cpus-per-task=2 --time=00:30:00 ~/Cfd_project-/hpc/waterlily_run.sbatch
 ```
 Results land in `~/FYP/waterlily/runs/<study>/` exactly as on the PC; copy them back and archive them in the FYP repo as usual.
 
