@@ -41,3 +41,5 @@ The FYP WaterLily scripts live in the private repository `zain4366/Fyp_files_dat
 Run them as batch jobs, e.g. `srun -N1 -c 16 -t 08:00:00 julia -t 16 16_gap_sweep.jl` from `03_waterlily/code`.
 
 Status: written for this cluster from its user manual and not yet run there; `00_check.sh` output decides which OpenFOAM route applies.
+
+**Workflow rule:** this course repository is the staging area. New cluster scripts and trial results are built and tested here first; only when they have run on the cluster and the results are satisfactory are the final files copied into the FYP repository (`zain4366/Fyp_files_data`), with its README and folder structure updated.
