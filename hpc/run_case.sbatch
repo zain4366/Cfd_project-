@@ -25,6 +25,11 @@ LIMIT=$(( MIN > 40 ? MIN - 20 : MIN / 2 ))   # stop the solver cleanly before th
 echo "case $KD_CASE  level $LEVEL  R=${RFAR}c  cycles $NCYC  solver limit ${LIMIT} min  on $(hostname)"
 hpc/of.sh bash scripts/build_rigid.sh "$LEVEL" "$RUN" "$OUT" "$RFAR"   > "$OUT/step_build.log" 2>&1
 hpc/of.sh bash scripts/setup_rigid.sh "$RUN" "$NCYC" "$SPC"           > "$OUT/step_setup.log" 2>&1
+# 20 GB quota: keep only the last KEEP_WRITES time folders while running (writes are every T/4; force history is not affected)
+hpc/of.sh bash -c "cd '$RUN' && source '$PWD/scripts/openfoam_env.sh' && foamDictionary system/controlDict -entry purgeWrite -set ${KEEP_WRITES:-8}" > /dev/null
 hpc/of.sh bash scripts/run_solver.sh  "$RUN" "$OUT" "$LIMIT" none     2>&1 | tee "$OUT/step_run.log"
 hpc/of.sh bash scripts/finish_run.sh  "$RUN" "$OUT"                   > "$OUT/step_finish.log" 2>&1 || true
-echo "finished: results in $OUT"
+# free space: the per-processor copies are no longer needed after reconstructPar (KEEP_RUN=1 keeps everything)
+[ "$KEEP_RUN" = 1 ] || rm -rf "$RUN"/processor*
+du -sh "$RUN" "$OUT" 2>/dev/null; echo "home uses $(du -s --block-size=1G "$HOME" | cut -f1) GB of 20 GB"
+echo "finished: results in $OUT  (copy them off the cluster: users are responsible for backups)"
