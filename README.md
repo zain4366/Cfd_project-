@@ -217,3 +217,18 @@ bash scripts/run_solver.sh run/rigid out/rigid 300 && bash scripts/finish_run.sh
 bash scripts/build_mesh.sh medium run/medium out/medium
 bash scripts/motion_test.sh run/medium/main out/medium 200
 ```
+
+## Running on the NUST SINES HPC cluster
+
+The `hpc/` folder sets the project up on the SINES OpenHPC/SLURM cluster without admin rights: Python + gmsh (conda), Julia + WaterLily, and OpenFOAM v2412 (cluster module, the official OpenCFD container, or a source build), plus a SLURM job script that runs one Kinsey & Dumas case end to end. Steps and file list: [`hpc/README.md`](hpc/README.md). `scripts/openfoam_env.sh` now also finds a module, a container or a build in `~/OpenFOAM`, and uses `~/opt/pybin/python3` when present.
+
+```
+hpc/
+├── README.md               step-by-step order
+├── 00_check.sh             what the cluster has (OS, modules, containers, internet, GPUs)
+├── 01_setup_tools.sh       conda env "fyp" (Python, gmsh) + Julia "@fyp" env (WaterLily 1.8.x, Plots)
+├── 02_get_openfoam.sh      OpenFOAM v2412: module -> container -> build instructions
+├── build_openfoam.sbatch   fallback source build on a compute node
+├── of.sh                   run a command with OpenFOAM (native or in the container)
+└── run_case.sbatch         one K&D case: mesh, setup, solve, post-process
+```
