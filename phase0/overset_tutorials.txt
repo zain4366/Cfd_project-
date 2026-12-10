@@ -1,4 +1,0 @@
-cylinder
-rotatingSquare
-simpleRotor
-twoSimpleRotors
