@@ -33,7 +33,7 @@ Three mesh levels (background cell 0.045 / 0.030 / 0.020 c, refinement ratio 1.5
 | 3 | Case I baseline, 10 cycles, average the last 6 | ✅ done: η = 34.66 % at 20c |
 | 4 | Verification: 3 meshes, 3 time steps, 5 domain sizes, solver settings | ✅ done: η = 32.95 + 34.1/R; mesh ±0.5 points |
 | 5 | Trend cases: Kinsey & Dumas Cases I, II and III (Table 2), medium + fine, far field 80c | ✅ done: all three within 0.5 points of the paper |
-| 6 | Post-processing, animations and report | ✅ done: [Word report](report/AE471_Project_Report.docx) ([PDF preview](report/AE471_Project_Report.pdf)), vorticity animations of all three cases |
+| 6 | Post-processing, animations and report | ✅ done: [Word report](report/AE471_Project_Report.docx) ([PDF preview](report/AE471_Project_Report.pdf)), [mid-term progress report](report/AE471_MidTerm_Progress_Report.docx), vorticity animations of all three cases |
 
 ## Phase 0 result: the tools work on GitHub
 
@@ -203,6 +203,8 @@ Full tables: [`docs/phase5/phase5_summary.md`](docs/phase5/phase5_summary.md); `
 ![Residual history](docs/report_figures/fig14_residuals.png)
 
 **Animation runs:** `make_animation.py` masks only the cells inside the real foil profile and plots the bin-averaged force trace (first version: thicker mask band left white slivers at the trailing edge).
+
+**Mid-term progress report:** [`report/AE471_MidTerm_Progress_Report.docx`](report/AE471_MidTerm_Progress_Report.docx) ([PDF preview](report/AE471_MidTerm_Progress_Report.pdf)), 26 pages in the same SMME format, covering milestones 3 and 4 of the course brief (preliminary set-up and preliminary results): problem formulation, numerical method (overset attempt, rigid moving mesh), the Case I baseline at 20c, convergence evidence, the time-step, domain, mesh and solver-setting studies, the difficulties met and the plan for the second half. Built by [`scripts/report/build_mid.js`](scripts/report/build_mid.js) from the phase 2–4 runs; its two own figures are the residual history of the baseline run (`docs/report_figures/mid_residuals_baseline.png`, from `fig_residuals.py` on `ci-results:phase34/base/log.solver.gz`) and the per-cycle efficiency of the baseline, 40c, 80c and fine-mesh runs (`docs/report_figures/mid_cycle_convergence.png`).
 
 ## Where the results are
 
