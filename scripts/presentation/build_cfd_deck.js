@@ -242,10 +242,11 @@ async function icon(Comp, color = "FFFFFF") {
     tableOpts({ x: 5.95, y: 1.3, w: 3.7, colW: [0.75, 1.05, 0.95, 0.95], align: "center", rowH: 0.32 }));
   T(s, "Diff. in percentage points; mean drag and peak lift within 1 to 4 %", { x: 5.95, y: 2.62, w: 3.7, h: 0.3, fontSize: 11, italic: true, color: GREY });
   card(s, 5.95, 3.05, 3.7, 2.05, { fill: "FDF0E4", line: "F3C9A2" });
-  await circleIcon(s, 6.1, 3.18, 0.42, fa.FaSearch, C.accent3);
-  T(s, "The WaterLily question", { x: 6.62, y: 3.18, w: 2.95, h: 0.42, fontSize: 13, bold: true, color: C.accent3, valign: "middle" });
-  T(s, "WaterLily gave 15.2 % for Case II. OpenFOAM gives 10.9 to 11.2 %, like the paper, so the gap is WaterLily's: it misses a lift bump near each stroke reversal, exactly where Case II loses power.", { x: 6.1, y: 3.68, w: 3.45, h: 1.38, fontSize: 11.5 });
-  s.addNotes("Here are the final results, with the domain at 80 chords, on the medium and fine meshes. Case I: 33.67 percent, against 33.7 in the paper. Case II: 10.9, against 11.4. Case III: 12.38, against 12.3. All three are within half a percentage point, and the pattern is the same: Case I is about three times more efficient than the other two. This also answers the question from our final-year project. OpenFOAM agrees with the paper for Case II, so WaterLily's 15 percent was an error in WaterLily. We found where it comes from: WaterLily misses a short rise in lift just when the foil changes direction, which is exactly where Case II loses energy.");
+  await circleIcon(s, 6.1, 3.18, 0.42, fa.FaClock, C.accent3);
+  T(s, "Why Case I wins: lift timing", { x: 6.62, y: 3.18, w: 2.95, h: 0.42, fontSize: 13, bold: true, color: C.accent3, valign: "middle" });
+  T(s, [{ text: "How late the lift is behind the up-and-down velocity (0° = in step, most power):", options: { breakLine: true, paraSpaceAfter: 4 } },
+    { text: "Case I: 0°   |   Case III: −22°   |   Case II: −55°", options: { bold: true, breakLine: true, paraSpaceAfter: 4 } }, { text: "In Case I a leading-edge vortex keeps the lift in step; in Case II the flow stays attached and the lift lags." }], { x: 6.1, y: 3.68, w: 3.45, h: 1.38, fontSize: 11.5 });
+  s.addNotes("Here are the final results, with the domain at 80 chords, on the medium and fine meshes. Case I: 33.67 percent, against 33.7 in the paper. Case II: 10.9, against 11.4. Case III: 12.38, against 12.3. All three are within half a percentage point, and the pattern is the same: Case I is about three times more efficient than the other two. The box on the right shows why. Lift timing means how late the lift force is compared with the up-and-down speed of the foil. In Case I the lift is perfectly in step, so the flow pushes the foil the way it is already moving. In Case III it is a little late, and in Case II it is very late, so those cases capture much less energy.");
 
   // ================================================================== 10 Force curves
   s = content("FORCE HISTORIES AGAINST THE PAPER", "RESULTS", C.accent2, "Not only the averages: our cycles lie on the paper's curves (correlation ≥ 0.99)", "Results");
