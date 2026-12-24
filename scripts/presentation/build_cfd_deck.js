@@ -95,7 +95,7 @@ async function icon(Comp, color = "FFFFFF") {
   T(s, "COURSE", { x: 6.1, y: 3.38, w: 3.3, h: 0.28, fontSize: 10, bold: true, color: C.accent2, charSpacing: 1 });
   T(s, "AE-471 Computational Fluid Dynamics", { x: 6.1, y: 3.7, w: 3.6, h: 0.32, fontSize: 15, bold: true, color: C.text1 });
   T(s, "Department of Aerospace Engineering, SMME, NUST\nFall 2026", { x: 6.1, y: 4.06, w: 3.6, h: 0.6, fontSize: 12, color: GREY });
-  s.addNotes("Good morning. We are Zain Ul Abiden and Ahmed Mukhtar Bukhari. For our CFD project we chose Pathway B: reproduce a published simulation. The paper is Kinsey and Dumas, 2008, who computed how much power an oscillating NACA 0015 foil can extract from a stream at a Reynolds number of 1100. In ten minutes we will show what we did, why, the solver, the three independence studies, and how close we got to the paper.");
+  s.addNotes("Good morning. I am Zain Ul Abiden and this is Ahmed Mukhtar Bukhari. For our CFD project we chose Pathway B, which means reproducing a published simulation. Our paper is by Kinsey and Dumas, from 2008. They studied a foil that moves up and down and rotates at the same time in a flowing stream, and they calculated how much energy it can take from the water. We repeated their simulations in OpenFOAM. In the next ten minutes we will show what we did, why we did it, the solver, how we proved our results do not depend on the numerical settings, and how close we came to the paper.");
 
   // ================================================================== 2 At a glance
   s = content("WHAT WE DID AND WHY", "OVERVIEW", C.accent2, "We reproduced a benchmark flapping-foil study in OpenFOAM and proved the answer is converged", "Introduction");
@@ -115,7 +115,7 @@ async function icon(Comp, color = "FFFFFF") {
   stat(s, 7.8, 1.65, 1.8, 1.42, "33.67 %", "Case I efficiency (paper 33.7 %)", { fill: "FDF0E4", line: "F3C9A2", color: C.accent3 });
   stat(s, 5.9, 3.2, 1.8, 1.42, "r ≥ 0.99", "force curves against the paper's");
   stat(s, 7.8, 3.2, 1.8, 1.42, "±0.5 pts", "numerical uncertainty (mesh)");
-  s.addNotes("In one sentence: we reproduced a benchmark flapping-foil study and showed that our answer does not depend on the numerics. Why this paper: it is the standard benchmark, and it is the reference case of our final-year project, where the WaterLily code over-predicted Case II by about four points. A body-fitted OpenFOAM solution is an independent check. The result: all three cases within half a point, Case I at 33.67 against 33.7 percent, and force curves that correlate at 0.99 with the paper.");
+  s.addNotes("First, the big picture. We reproduced the three cases of Kinsey and Dumas: the efficiency, and the forces on the foil over one cycle. Why? This paper is the standard benchmark for flapping-foil energy harvesting, and it is the reference case of our final-year project. There, another code called WaterLily gave 15.2 percent for one case, while the paper says 11.4. A completely different method can tell us who is right. We used OpenFOAM, on a mesh that moves with the foil, and ran 29 simulations automatically. On the right are the key results: all three cases are within half a percentage point of the paper, and our force curves match theirs almost perfectly.");
 
   // ================================================================== 3 Problem
   pres.addSection({ title: "Method" });
@@ -128,7 +128,7 @@ async function icon(Comp, color = "FFFFFF") {
     ["I", "0.14", "76.33°", { text: "33.7 %", options: { bold: true } }], ["II", "0.18", "60°", "11.4 %"], ["III", "0.06", "60°", "12.3 %"]],
     tableOpts({ x: 5.25, y: 3.0, w: 4.4, colW: [0.8, 1.3, 1.1, 1.2], align: "center", rowH: 0.3 }));
   T(s, "η = mean extracted power ÷ power of the stream through the height swept by the foil", { x: 5.25, y: 4.3, w: 4.4, h: 0.5, fontSize: 11, italic: true, color: GREY });
-  s.addNotes("The foil heaves up and down by one chord and pitches about a point one third along the chord, with heave leading pitch by ninety degrees, as the figure shows. The flow is two-dimensional and laminar at Re 1100. Efficiency is the mean power taken from the flow divided by the power of the stream through the height the foil sweeps. The paper's Table 2 gives three cases: Case I is the efficient one at 33.7 percent, Cases II and III are around 11 and 12 percent.");
+  s.addNotes("This is the problem. The foil is a NACA 0015 airfoil. It moves up and down by one chord length, and at the same time it rotates about a point one third of the way along the chord. The up-and-down motion is called heave, and the rotation is called pitch. The top plot shows both over one cycle, and the bottom picture shows the foil's position every twelfth of a cycle. The water flows from left to right at a low Reynolds number of 1100, so the flow is smooth, or laminar. Efficiency means: how much of the energy in the water passing through the height swept by the foil do we actually capture. The paper has three cases. Case I, with a large pitch angle, reaches 33.7 percent. Cases II and III reach only about 11 and 12 percent.");
 
   // ================================================================== 4 Solver
   s = content("THE SOLVER WE USED", "METHOD", C.accent4, "OpenFOAM v2412, pimpleFoam: incompressible, laminar, unsteady flow on a moving mesh", "Method");
@@ -154,7 +154,7 @@ async function icon(Comp, color = "FFFFFF") {
   card(s, 0.35, 4.48, 9.3, 0.62, { fill: "EAF1F8", line: "D5DAE0" });
   T(s, [{ text: "Why OpenFOAM?  ", options: { bold: true, color: C.accent1 } }, { text: "Free, fully scriptable and version-controlled: mesh, run and post-processing are one script, so every number traces back to a log. The paper used FLUENT with the same orders of accuracy and the same time step." }],
     { x: 0.55, y: 4.52, w: 9.0, h: 0.54, fontSize: 12, valign: "middle" });
-  s.addNotes("We used OpenFOAM version 2412 with pimpleFoam, the standard incompressible transient solver. It couples pressure and velocity with the PIMPLE algorithm, a mix of PISO and SIMPLE, and because the mesh moves, the fluxes are taken relative to the mesh velocity. The flow is laminar, exactly like the paper, since at Re 1100 the boundary layers are laminar. Everything is second order, with the paper's time step of one two-thousandth of a period. We chose OpenFOAM because it is free and every step can be scripted and run automatically.");
+  s.addNotes("Now the solver. We used OpenFOAM and its solver pimpleFoam, which solves incompressible, time-dependent flow. In every time step it predicts the velocity, then corrects the pressure so that mass is conserved, and repeats until both agree. Because our mesh moves, it also accounts for the speed of the mesh. We used no turbulence model, because at this low Reynolds number the flow is laminar, exactly as in the paper. Discretisation means how the equations are turned into numbers on the mesh. All our choices are second-order accurate, so the error falls quickly as the mesh or time step gets finer, and each cycle is split into 2000 time steps, like the paper. The foil surface moves with the foil, and the outer circle lets flow come in or go out freely. We chose OpenFOAM because it is free and fully scriptable, so every result can be traced back to its log file.");
 
   // ================================================================== 5 Mesh and motion
   s = content("MESH AND MESH MOTION", "METHOD", C.accent4, "Overset was 300 to 1200 times too slow, so the whole O-grid moves rigidly with the foil", "Method");
@@ -168,7 +168,7 @@ async function icon(Comp, color = "FFFFFF") {
     valGridLine: { color: "E6E9ED", size: 0.5 }, catGridLine: { style: "none" }, showLegend: false,
     showTitle: true, title: "Wall-clock minutes per flapping cycle (log scale)", titleFontFace: "+mn-lt", titleFontSize: 12, titleColor: HEX.dk2 });
   T(s, "Overset: Courant number ≤ 1 → 13,500 to 35,000 steps per cycle; diverged at T/2000. Rigid mesh: 5.2 min per cycle.", { x: 5.2, y: 4.62, w: 4.45, h: 0.5, fontSize: 11, color: GREY });
-  s.addNotes("We first built an overset mesh, a foil grid moving over a fixed background, because our FYP will need it later. It worked, but it needed 26 to 100 hours per cycle and diverged at the paper's time step. Since there is only one foil, we can move the whole mesh rigidly with it, which is exact and is what Kinsey and Dumas effectively did. That takes five minutes per cycle. The mesh is an O-grid around the foil with a polar ring to a circular far field, in four refinement levels.");
+  s.addNotes("Next, the mesh and how it moves. Our first idea was an overset mesh: a small mesh around the foil sliding over a fixed background mesh. It worked, but as the chart shows, it needed between 26 and 103 hours for a single cycle, and it crashed at the paper's time step. With only one foil in the water, nothing has to stay still, so instead we move the whole mesh together with the foil, as one rigid body. This is exact, it is basically what the paper did, and it takes about five minutes per cycle. On the left is the mesh: very fine cells near the foil, growing larger towards the circular outer boundary. We made four versions, from coarse to very fine.");
 
   // ================================================================== 6 Time step
   pres.addSection({ title: "Verification" });
@@ -183,7 +183,7 @@ async function icon(Comp, color = "FFFFFF") {
   stat(s, 6.0, 3.35, 1.75, 1.35, "0.01", "points change from T/2000 to T/8000");
   stat(s, 7.9, 3.35, 1.75, 1.35, "T/2000", "same step as the paper; Case III used T/4000", { fill: "FDF0E4", line: "F3C9A2", color: C.accent3, size: 22 });
   T(s, "Paper: 33.6, 33.7 and 33.7 % with 500, 2000 and 4000 steps per cycle", { x: 0.35, y: 4.05, w: 5.4, h: 0.3, fontSize: 12, color: C.text2 });
-  s.addNotes("First independence study: the time step. We ran the baseline Case I with one, two, four and eight thousand steps per cycle. From two thousand to eight thousand, the efficiency changes by one hundredth of a point and the force curves are identical. One thousand steps diverged, because the Courant number reaches about 26 behind the trailing edge. So the paper's time step is converged, the same conclusion Kinsey and Dumas reached.");
+  s.addNotes("Now we prove that our answer does not depend on the numerical settings. The first check is the time step. We split each cycle into 1000, 2000, 4000 and 8000 steps. From 2000 to 8000 steps, the efficiency changes by only one hundredth of a percentage point, and on the left you can see the force curves lie exactly on top of each other. So 2000 steps per cycle is enough, which is also what the paper found. With only 1000 steps the simulation crashed, because the flow moved through several cells in a single time step, which the method cannot handle.");
 
   // ================================================================== 7 Mesh
   s = content("MESH INDEPENDENCE", "VERIFICATION", C.accent3, "The mesh changes η by about 0.5 points; this is our main remaining uncertainty", "Verification");
@@ -199,7 +199,7 @@ async function icon(Comp, color = "FFFFFF") {
     { text: "Change grows with refinement → not yet asymptotic, so we quote ±0.5 points", options: { bullet: { indent: 12 }, breakLine: true, paraSpaceAfter: 4 } },
     { text: "The paper saw the same rise: 33.6 → 33.9 %", options: { bullet: { indent: 12 } } }], { x: 6.15, y: 3.28, w: 3.4, h: 1.78, fontSize: 11.5 });
   T(s, "Drag and lift change by < 1.5 %; the moment curves overlap", { x: 0.35, y: 4.05, w: 5.4, h: 0.3, fontSize: 12 });
-  s.addNotes("Second study: the mesh. Coarse, medium and fine meshes, each about one and a half times finer in each direction. Drag and lift barely change, but the efficiency rises by 0.3 and then 0.5 points. The fine mesh first diverged behind the blunt trailing edge; a standard limiter on the non-orthogonal correction fixed it. The extra-fine mesh still diverged. Because the change grows with refinement, we cannot claim full convergence, so we quote half a point as our mesh uncertainty. Kinsey and Dumas saw the same upward trend.");
+  s.addNotes("The second check is the mesh. We compared a coarse, a medium and a fine mesh, each one about one and a half times finer than the last. The drag and lift hardly change, but the efficiency rises by about half a point from medium to fine. At first the fine mesh crashed. We traced the problem to a few badly shaped cells just behind the trailing edge of the foil, and fixed it with a standard OpenFOAM correction for such cells. The extra-fine mesh still crashed. Because the change keeps growing slightly as the mesh gets finer, we say honestly that our mesh uncertainty is about half a percentage point. The paper saw the same small rise in its own mesh study.");
 
   // ================================================================== 8 Domain
   s = content("DOMAIN INDEPENDENCE", "VERIFICATION", C.accent3, "The distance to the far field mattered more than the mesh, so the final runs use 80 chords", "Verification");
@@ -223,7 +223,7 @@ async function icon(Comp, color = "FFFFFF") {
   stat(s, 7.95, 1.3, 1.7, 1.18, "+1.7 pts", "error at 20c", { color: C.accent3, size: 20 });
   stat(s, 7.95, 2.6, 1.7, 1.18, "+0.43 pts", "error at 80c", { color: C.accent4, size: 20 });
   stat(s, 7.95, 3.9, 1.7, 1.18, "2.3 pts", "η drop from 12c to 80c", { size: 20 });
-  s.addNotes("Third study, and the most important: the size of the domain. 20c means the circular outer boundary is 20 chords away from the foil, so the domain is 40 chords tall; 80c is 160 chords tall, drawn here to scale. We moved the boundary from 12 to 80 chords and the efficiency kept falling, by 2.3 points in total. The values follow a straight line in one over R: at 20 chords the error is 1.7 points, at 80 chords only 0.43. A lifting foil disturbs the flow very far away, so a close boundary acts like a tunnel wall. This is why our first baseline was a point too high, and why the final runs use 80 chords.");
+  s.addNotes("The third check turned out to be the most important: the size of the domain. Our domain is a circle around the foil. 20c means the outer edge is 20 chord lengths from the foil, so the domain is 40 chords tall; 80c means 160 chords tall. The drawing is to scale, and the dot in the middle is the foil. At the outer edge we force the flow to be the undisturbed stream. If that edge is too close, it squeezes the flow around the foil, like a wind tunnel with walls too close, and the foil looks more efficient than it really is. Moving the edge outwards, the efficiency kept falling, by 2.3 points in total, along a straight line. At 20 chords the error is 1.7 points; at 80 chords only 0.43. So all final results use 80 chords.");
 
   // ================================================================== 9 Results
   pres.addSection({ title: "Results" });
@@ -245,7 +245,7 @@ async function icon(Comp, color = "FFFFFF") {
   await circleIcon(s, 6.1, 3.18, 0.42, fa.FaSearch, C.accent3);
   T(s, "The WaterLily question", { x: 6.62, y: 3.18, w: 2.95, h: 0.42, fontSize: 13, bold: true, color: C.accent3, valign: "middle" });
   T(s, "WaterLily gave 15.2 % for Case II. OpenFOAM gives 10.9 to 11.2 %, like the paper, so the gap is WaterLily's: it misses a lift bump near each stroke reversal, exactly where Case II loses power.", { x: 6.1, y: 3.68, w: 3.45, h: 1.38, fontSize: 11.5 });
-  s.addNotes("With the far field at 80 chords, here are the final results on the medium and fine meshes. Case I: 33.67 percent against 33.7. Case II: 10.9 against 11.4. Case III: 12.38 against 12.3. All within half a point, and the trend is right: Case I is about three times as efficient as the other two. This also answers our FYP question: OpenFOAM agrees with the paper on Case II, so WaterLily's 15 percent is a WaterLily error, located at the stroke reversal.");
+  s.addNotes("Here are the final results, with the domain at 80 chords, on the medium and fine meshes. Case I: 33.67 percent, against 33.7 in the paper. Case II: 10.9, against 11.4. Case III: 12.38, against 12.3. All three are within half a percentage point, and the pattern is the same: Case I is about three times more efficient than the other two. This also answers the question from our final-year project. OpenFOAM agrees with the paper for Case II, so WaterLily's 15 percent was an error in WaterLily. We found where it comes from: WaterLily misses a short rise in lift just when the foil changes direction, which is exactly where Case II loses energy.");
 
   // ================================================================== 10 Force curves
   s = content("FORCE HISTORIES AGAINST THE PAPER", "RESULTS", C.accent2, "Not only the averages: our cycles lie on the paper's curves (correlation ≥ 0.99)", "Results");
@@ -259,7 +259,7 @@ async function icon(Comp, color = "FFFFFF") {
     { text: "WEAK SPOT", options: { bold: true, color: C.accent3, fontSize: 10.5, charSpacing: 1, breakLine: true, paraSpaceAfter: 6 } },
     { text: "Case I peak pivot moment 12 to 17 % low (limiter and domain); pitching adds little power, so η is not affected", options: { bullet: { indent: 12 } } }],
     { x: 6.6, y: 1.42, w: 2.95, h: 3.6, fontSize: 11.5 });
-  s.addNotes("Matching averages is not enough, so we compared the full force histories. The paper's figures are vector graphics, so we read the curves directly from the PDF and checked them against its Table 2. Our curves lie on top of theirs: every coefficient correlates at 0.99 or better, with two to four percent RMS difference and the same timing. The one weak spot is the peak pitching moment in Case I, 12 to 17 percent low, from the limiter and the larger domain; because pitching contributes little power here, the efficiency is unaffected.");
+  s.addNotes("Matching the averages is not enough, so we also compared the forces over a full cycle. The paper's graphs are stored as vector drawings inside the PDF, so we read their exact points instead of tracing them by hand. Here, our curves in blue lie on top of the paper's curves in grey. For every quantity the match is 99 percent or better, and the timing is the same. Most of the efficiency comes from the heave power, and our average heave power is 0.863 against the paper's 0.864. The only weak point is the peak of the twisting moment in Case I, which is 12 to 17 percent lower than the paper's. But the rotation contributes very little power in this case, so the efficiency is not affected.");
 
   // ================================================================== 11 Conclusions
   pres.addSection({ title: "Conclusion" });
@@ -282,7 +282,7 @@ async function icon(Comp, color = "FFFFFF") {
     T(s, concl[i][2], { x: 6.1, y, w: 3.55, h: 0.3, fontSize: 13, bold: true, color: C.text1 });
     T(s, concl[i][3], { x: 6.1, y: y + 0.3, w: 3.55, h: 0.6, fontSize: 11.5 });
   }
-  s.addNotes("Why is Case I so much better? In Case I a leading-edge vortex forms on each stroke and is shed exactly as the foil reverses, so lift stays in phase with the heave velocity. In Case II the flow stays attached, lift lags by 55 degrees and the foil gives power back at each reversal. To conclude: we reproduced all three cases within half a point, showed the time step is converged and the mesh uncertainty is half a point, and found that domain size was the biggest error source. The limitations are the 2-D laminar model and the mesh not being fully asymptotic. Thank you.");
+  s.addNotes("Finally, why is Case I so much better? In Case I, a strong vortex forms at the front edge of the foil on every stroke and leaves just as the foil changes direction. This keeps the lift pushing the same way the foil is moving, so the flow does work on the foil almost all the time. In Case II the vortex never forms, the lift arrives late, and near each turn the foil pushes on the water and gives energy back. To conclude: we reproduced all three cases within half a point, showed that the time step and mesh are good enough, and learned that the domain size was the biggest source of error. Our limitations are the two-dimensional laminar model, and that the finest mesh could not be run.");
 
   // ================================================================== 12 Thank you
   s = pres.addSlide({ masterName: "NUST Closing", sectionTitle: "Conclusion" });
@@ -291,7 +291,7 @@ async function icon(Comp, color = "FFFFFF") {
   T(s, "Zain Ul Abiden   |   Ahmed Mukhtar Bukhari", { x: 1.0, y: 3.4, w: 8.0, h: 0.3, fontSize: 13, bold: true, color: C.text1, align: "center" });
   T(s, "AE-471 Computational Fluid Dynamics  |  Course Project", { x: 1.0, y: 3.72, w: 8.0, h: 0.3, fontSize: 12.5, color: C.text2, align: "center" });
   T(s, "Department of Aerospace Engineering  |  SMME  |  National University of Sciences & Technology", { x: 1.0, y: 4.2, w: 8.0, h: 0.6, fontSize: 13, color: "444444", align: "center" });
-  s.addNotes("Thank you. We are happy to take questions. Likely ones: why laminar (Re 1100, same as the paper); why not overset (too slow, rigid motion exact for one foil); why the moment peak is low (limiter and domain).");
+  s.addNotes("Thank you for listening. We are happy to answer your questions.");
 
   const out = path.join(__dirname, "AE471_CFD_Project_Presentation.pptx");
   await pres.writeFile({ fileName: out });
