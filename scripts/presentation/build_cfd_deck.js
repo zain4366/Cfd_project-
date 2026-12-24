@@ -2,6 +2,7 @@
 // (same theme colours, fonts, NUST logo, header rule, footer and slide frame).  node build_cfd_deck.js
 // Needs img/ beside it: the NUST logos from the FYP synopsis-defence deck (ppt/media/image-1002..1004-1.png) and the figures
 // from docs/report_figures, docs/phase2 (mesh_rigid_*.png) and docs/animations (case*_still_tT25.png).
+// and vid/: docs/animations/{caseI_vorticity,caseII_vorticity,kinsey_dumas_three_cases_grid}.mp4 with one PNG frame of each as cover.
 const pptxgen = require("pptxgenjs");
 const React = require("react");
 const RDS = require("react-dom/server");
@@ -75,6 +76,10 @@ async function icon(Comp, color = "FFFFFF") {
     T(s, big, { x, y: y + 0.12, w, h: h * 0.45, fontFace: "Arial", fontSize: o.size || 24, bold: true, color: o.color || C.accent1, align: "center", valign: "middle" });
     T(s, small, { x: x + 0.08, y: y + 0.12 + h * 0.45, w: w - 0.16, h: h * 0.45 - 0.12, fontSize: 11, color: C.text2, align: "center" });
   };
+  const fsx = require("fs");
+  const VID = (f) => path.join(__dirname, "vid", f);
+  const video = (s, mp4, coverPng, x, y, w, h) => s.addMedia({ type: "video", path: VID(mp4), x, y, w, h,
+    cover: "data:image/png;base64," + fsx.readFileSync(VID(coverPng)).toString("base64") });
   const pic = (s, f, x, y, w, h, sizing) => s.addImage({ path: IMG(f), x, y, w, h, sizing: sizing ? { type: "contain", w, h } : undefined });
   const bullets = (items, size = 12) => items.map((t, i) => ({ text: t, options: { bullet: { indent: 12 }, breakLine: i < items.length - 1, paraSpaceAfter: 4, fontSize: size } }));
   const tableOpts = (o) => Object.assign({ fontSize: 11, fontFace: "Calibri", color: HEX.dk2, border: { type: "solid", pt: 0.75, color: "D5DAE0" }, margin: [0.03, 0.06, 0.03, 0.06], valign: "middle" }, o);
@@ -248,6 +253,18 @@ async function icon(Comp, color = "FFFFFF") {
     { text: "Case I: 0°   |   Case III: −22°   |   Case II: −55°", options: { bold: true, breakLine: true, paraSpaceAfter: 4 } }, { text: "In Case I a leading-edge vortex keeps the lift in step; in Case II the flow stays attached and the lift lags." }], { x: 6.1, y: 3.68, w: 3.45, h: 1.38, fontSize: 11.5 });
   s.addNotes("Here are the final results, with the domain at 80 chords, on the medium and fine meshes. Case I: 33.67 percent, against 33.7 in the paper. Case II: 10.9, against 11.4. Case III: 12.38, against 12.3. All three are within half a percentage point, and the pattern is the same: Case I is about three times more efficient than the other two. The box on the right shows why. Lift timing means how late the lift force is compared with the up-and-down speed of the foil. In Case I the lift is perfectly in step, so the flow pushes the foil the way it is already moving. In Case III it is a little late, and in Case II it is very late, so those cases capture much less energy.");
 
+  // ================================================================== 9b Animation of all three cases
+  s = content("SEE THE FLOW: ALL THREE CASES", "ANIMATION", C.accent3, "Vorticity around the foil over one cycle: the vortex timing explains the efficiency", "Results");
+  video(s, "kinsey_dumas_three_cases_grid.mp4", "grid_cover.png", 0.35, 1.28, 6.95, 3.91);
+  card(s, 7.45, 1.28, 2.2, 3.91);
+  T(s, [{ text: "WHAT TO WATCH", options: { bold: true, color: C.accent1, fontSize: 10.5, charSpacing: 1, breakLine: true, paraSpaceAfter: 6 } },
+    { text: "Case I: ", options: { bold: true, color: C.accent2 } }, { text: "a vortex grows on the nose each stroke and leaves at the turn; power (red) stays positive", options: { breakLine: true, paraSpaceAfter: 8 } },
+    { text: "Case II: ", options: { bold: true, color: C.accent3 } }, { text: "flow stays attached; power dips below zero (grey) near each turn", options: { breakLine: true, paraSpaceAfter: 8 } },
+    { text: "Case III: ", options: { bold: true, color: C.accent4 } }, { text: "slow motion; the vortex leaves too early", options: { breakLine: true, paraSpaceAfter: 10 } },
+    { text: "Red = counter-clockwise, blue = clockwise. Click the video to play (16 s).", options: { italic: true, color: GREY, fontSize: 10 } }],
+    { x: 7.57, y: 1.4, w: 1.98, h: 3.7, fontSize: 11 });
+  s.addNotes("This animation shows the three cases side by side over one cycle. The colours show the swirl in the water: red turns one way, blue the other. Under each case, the black line is the lift and the red line is the power. In Case I, watch the large vortex that grows on the front of the foil and leaves exactly when the foil turns: the power stays positive almost all the time. In Case II, the flow stays attached and the power drops below zero near every turn. Case III moves so slowly that its vortex leaves too early.");
+
   // ================================================================== 10 Force curves
   s = content("FORCE HISTORIES AGAINST THE PAPER", "RESULTS", C.accent2, "Not only the averages: our cycles lie on the paper's curves (correlation ≥ 0.99)", "Results");
   pic(s, "fig15_kd_compare_caseI.png", 0.35, 1.3, 5.9, 3.49, true);
@@ -265,8 +282,8 @@ async function icon(Comp, color = "FFFFFF") {
   // ================================================================== 11 Conclusions
   pres.addSection({ title: "Conclusion" });
   s = content("WHY CASE I WINS, AND CONCLUSIONS", "CONCLUSION", C.accent1, "Efficiency is set by vortex timing, and a careful set-up reproduces it to within half a point", "Conclusion");
-  pic(s, "caseI_still_tT25.png", 0.35, 1.3, 2.4, 1.54, true);
-  pic(s, "caseII_still_tT25.png", 2.85, 1.3, 2.4, 1.54, true);
+  video(s, "caseI_vorticity.mp4", "caseI_cover.png", 0.35, 1.3, 2.4, 1.536);
+  video(s, "caseII_vorticity.mp4", "caseII_cover.png", 2.85, 1.3, 2.4, 1.536);
   T(s, [{ text: "Case I: ", options: { bold: true, color: C.accent1 } }, { text: "a leading-edge vortex forms and is shed in step with the heave, lift stays in phase → 33.7 %" }], { x: 0.35, y: 2.92, w: 2.4, h: 0.85, fontSize: 11 });
   T(s, [{ text: "Case II: ", options: { bold: true, color: C.accent3 } }, { text: "flow stays attached, lift lags the motion by 55°, power is negative near reversal → 11 %" }], { x: 2.85, y: 2.92, w: 2.4, h: 0.85, fontSize: 11 });
   card(s, 0.35, 3.85, 4.9, 1.25, { fill: "EAF1F8", line: "D5DAE0" });
